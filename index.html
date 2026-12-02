@@ -1,0 +1,303 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Документы штата</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=PT+Serif:wght@400;700&family=Manrope:wght@500;600;700;800&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+/* Layout: one state document at a time, drawn at 900x560 and scaled to the screen, with a caption
+   «X показывает вам …» above it. Each document has its own paper: passport booklet (navy cover + guilloche page),
+   license card (teal plastic), medical card (white with red cross), military ID (olive booklet). */
+:root {
+  color-scheme: dark;
+  --ink: #0b0d12;
+  --fg: #eef0f4;
+  --muted: #a9b0bd;
+  --paper: #f4efe3;          /* бумага паспорта */
+  --paper-ink: #1d2430;
+  --paper-faint: #6f7684;
+  --navy: #1b2a4a;
+  --gold: #c9a45a;
+  --stamp: #b3342f;
+  --ok: #1f8a5b;
+  --bad: #c0392b;
+  --font-serif: "PT Serif", Georgia, "Times New Roman", serif;
+  --font-body: "Manrope", "Segoe UI", Tahoma, sans-serif;
+  --font-mono: "IBM Plex Mono", Consolas, monospace;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { margin: 0; height: 100%; overflow: hidden; }
+body { background: rgba(5, 7, 12, .55); color: var(--fg); font: 14px/1.4 var(--font-body); user-select: none;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+body.preview { background: radial-gradient(900px 520px at 50% 10%, #26324a 0%, #0a0c12 70%); }
+button { font: inherit; color: inherit; cursor: pointer; }
+:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+
+.demo { position: absolute; top: 10px; left: 50%; transform: translateX(-50%); display: flex; gap: 8px; z-index: 3; flex-wrap: wrap; justify-content: center; }
+.demo button { background: #141924; border: 1px solid #2a3244; color: var(--muted); padding: 5px 12px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+.demo button[aria-pressed="true"] { color: var(--gold); border-color: var(--gold); }
+
+.stage { position: absolute; left: 50%; top: 50%; width: 900px; height: 600px; transform-origin: 50% 50%; display: flex; flex-direction: column; align-items: center; gap: 16px; }
+.caption { display: flex; align-items: center; gap: 12px; padding: 8px 10px 8px 16px; background: rgba(12,15,22,.85); border: 1px solid #2a3244; border-radius: 999px; font-weight: 600; }
+.caption b { color: var(--gold); }
+.caption button { background: #1d2433; border: 1px solid #2f384c; border-radius: 999px; padding: 5px 12px; color: var(--muted); font-weight: 700; font-size: 12px; }
+.caption button:hover { color: var(--fg); }
+.doc-wrap { flex: 1; display: grid; place-items: center; width: 100%; }
+.doc { animation: rise .45s cubic-bezier(.2,.8,.2,1); }
+@keyframes rise { from { transform: translateY(26px) rotate(-1.2deg); opacity: 0; } }
+
+/* ---------- shared paper bits ---------- */
+.field { display: grid; gap: 1px; }
+.field .k { font: 700 9.5px/1.2 var(--font-body); letter-spacing: .09em; text-transform: uppercase; color: var(--paper-faint); }
+.field .v { font: 700 15px/1.25 var(--font-body); color: var(--paper-ink); }
+.photo { width: 132px; height: 166px; border-radius: 6px; background: linear-gradient(180deg, #d9dde4, #b9c0cb); position: relative; overflow: hidden; border: 1px solid rgba(0,0,0,.15); }
+.photo svg { position: absolute; left: 50%; bottom: -6px; transform: translateX(-50%); width: 120px; color: #7d8696; }
+.photo .shot { position: absolute; left: 50%; top: -6%; width: 250%; max-width: none; transform: translateX(-50%); image-rendering: auto; filter: contrast(1.05) saturate(.9); }
+.photo::after { content: ""; position: absolute; inset: 0; box-shadow: inset 0 0 0 1px rgba(255,255,255,.35), inset 0 -30px 40px -30px rgba(0,0,0,.25); pointer-events: none; }
+.mrz { font: 500 15px/1.5 var(--font-mono); letter-spacing: .14em; color: #2c3340; white-space: pre; overflow: hidden; }
+.stamp { position: absolute; border: 3px solid currentColor; border-radius: 8px; padding: 4px 12px; font: 800 18px/1 var(--font-body); letter-spacing: .12em; text-transform: uppercase; transform: rotate(-12deg); opacity: .82; mix-blend-mode: multiply; }
+
+/* ---------- passport ---------- */
+.passport { width: 860px; height: 500px; display: grid; grid-template-columns: 300px 1fr; border-radius: 14px; overflow: hidden; box-shadow: 0 30px 80px rgba(0,0,0,.55); }
+.pp-cover { background: radial-gradient(circle at 50% 40%, #24365e, var(--navy) 70%); color: var(--gold); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; text-align: center; padding: 30px; position: relative; }
+.pp-cover::after { content: ""; position: absolute; right: 0; top: 0; bottom: 0; width: 18px; background: linear-gradient(90deg, transparent, rgba(0,0,0,.35)); }
+.pp-cover .t1 { font: 700 13px/1.3 var(--font-serif); letter-spacing: .22em; text-transform: uppercase; }
+.pp-cover .t2 { font: 700 30px/1.1 var(--font-serif); letter-spacing: .08em; text-transform: uppercase; }
+.pp-cover .t3 { font: 600 11px/1.3 var(--font-body); letter-spacing: .3em; text-transform: uppercase; opacity: .8; }
+.seal { width: 132px; height: 132px; }
+.pp-page { position: relative; background:
+    repeating-radial-gradient(circle at 78% 30%, rgba(27,42,74,.05) 0 2px, transparent 2px 9px),
+    repeating-linear-gradient(115deg, rgba(201,164,90,.07) 0 1px, transparent 1px 7px),
+    var(--paper);
+  color: var(--paper-ink); padding: 26px 30px 18px; display: grid; grid-template-rows: auto 1fr auto; gap: 14px; }
+.pp-head { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 1px solid rgba(29,36,48,.18); padding-bottom: 8px; }
+.pp-head h2 { margin: 0; font: 700 18px var(--font-serif); letter-spacing: .04em; }
+.pp-head span { font: 600 11px var(--font-body); color: var(--paper-faint); letter-spacing: .08em; text-transform: uppercase; }
+.pp-body { display: grid; grid-template-columns: 132px 1fr; gap: 22px; }
+.pp-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 11px 18px; align-content: start; }
+.pp-grid .wide { grid-column: 1 / -1; }
+.zkp { display: flex; align-items: center; gap: 8px; }
+.zkp .bar { flex: 1; max-width: 120px; height: 6px; border-radius: 3px; background: rgba(29,36,48,.12); overflow: hidden; }
+.zkp .bar i { display: block; height: 100%; background: var(--ok); }
+.pp-note { font: 600 12px var(--font-body); color: var(--stamp); }
+.pp-sign { font: italic 400 22px var(--font-serif); color: #2b3b66; }
+.pp-foot { border-top: 1px dashed rgba(29,36,48,.25); padding-top: 8px; }
+.passport .stamp.wanted { right: 44px; bottom: 92px; color: var(--stamp); font-size: 22px; }
+
+/* ---------- licenses ---------- */
+.lic { width: 760px; border-radius: 22px; padding: 26px 30px; color: #eaf6f4; box-shadow: 0 30px 80px rgba(0,0,0,.55);
+  background: repeating-linear-gradient(135deg, rgba(255,255,255,.03) 0 2px, transparent 2px 10px), radial-gradient(circle at 85% 0%, #2c8c86, #13524f 60%, #0e3b3a); position: relative; overflow: hidden; }
+.lic::before { content: ""; position: absolute; right: -60px; top: -60px; width: 260px; height: 260px; border-radius: 50%; border: 30px solid rgba(255,255,255,.05); }
+.lic-head { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 18px; }
+.lic-head h2 { margin: 0; font: 800 22px/1.1 var(--font-body); letter-spacing: .02em; }
+.lic-head p { margin: 4px 0 0; font: 600 11px var(--font-body); letter-spacing: .14em; text-transform: uppercase; opacity: .75; }
+.lic-head .who { text-align: right; }
+.lic-head .who b { display: block; font: 800 16px var(--font-body); }
+.lic-head .who span { font: 500 12px var(--font-mono); opacity: .8; }
+.chip { width: 46px; height: 34px; border-radius: 6px; background: linear-gradient(135deg, #e8cf8a, #b8913f); position: relative; margin-bottom: 14px; }
+.chip::after { content: ""; position: absolute; inset: 8px 10px; border: 1px solid rgba(80,60,20,.5); border-radius: 3px; }
+.lic-list { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 16px; }
+.lr { display: grid; grid-template-columns: 30px 1fr auto; gap: 10px; align-items: center; padding: 9px 12px; border-radius: 12px; background: rgba(0,0,0,.18); border: 1px solid rgba(255,255,255,.08); }
+.lr svg { width: 22px; height: 22px; opacity: .9; }
+.lr .n { font: 700 14px var(--font-body); }
+.lr .d { display: block; font: 500 11px var(--font-mono); opacity: .7; margin-top: 1px; }
+.pill { font: 800 11px var(--font-body); letter-spacing: .05em; text-transform: uppercase; padding: 4px 9px; border-radius: 999px; }
+.pill.ok { background: rgba(90,230,160,.18); color: #7cf0b9; }
+.pill.no { background: rgba(255,255,255,.08); color: rgba(234,246,244,.55); }
+.pill.exp { background: rgba(255,120,100,.16); color: #ffa492; }
+
+/* ---------- medical card ---------- */
+.med { width: 720px; border-radius: 16px; overflow: hidden; background: #fbfbf9; color: var(--paper-ink); box-shadow: 0 30px 80px rgba(0,0,0,.55); position: relative; }
+.med-top { background: linear-gradient(90deg, #c0392b, #d9544a); color: #fff; padding: 16px 26px; display: flex; align-items: center; gap: 16px; }
+.med-top .cross { width: 42px; height: 42px; border-radius: 10px; background: #fff; display: grid; place-items: center; }
+.med-top h2 { margin: 0; font: 800 20px/1.1 var(--font-body); }
+.med-top p { margin: 3px 0 0; font: 600 11px var(--font-body); letter-spacing: .14em; text-transform: uppercase; opacity: .85; }
+.med-body { padding: 22px 26px 24px; display: grid; grid-template-columns: 132px 1fr; gap: 24px;
+  background: repeating-linear-gradient(0deg, transparent 0 27px, rgba(192,57,43,.08) 27px 28px); }
+.med-grid { display: grid; gap: 14px; align-content: start; }
+.health { display: inline-flex; align-items: center; gap: 8px; font: 800 16px var(--font-body); }
+.health i { width: 12px; height: 12px; border-radius: 50%; background: currentColor; box-shadow: 0 0 0 4px color-mix(in srgb, currentColor 20%, transparent); }
+.h0 { color: #7a8190; } .h1 { color: var(--bad); } .h2 { color: #c77d12; } .h3 { color: var(--ok); }
+.addict { display: flex; gap: 4px; }
+.addict i { width: 18px; height: 8px; border-radius: 2px; background: rgba(29,36,48,.1); }
+.addict i.on { background: #c77d12; }
+.med .stamp { right: 30px; bottom: 26px; color: #2b5aa6; font-size: 14px; border-radius: 50%; width: 112px; height: 112px; display: grid; place-items: center; text-align: center; line-height: 1.2; padding: 10px; }
+
+/* ---------- military ID ---------- */
+.mil { width: 760px; height: 470px; display: grid; grid-template-columns: 250px 1fr; border-radius: 14px; overflow: hidden; box-shadow: 0 30px 80px rgba(0,0,0,.55); }
+.mil-cover { background: radial-gradient(circle at 50% 40%, #56603a, #3a4227 75%); color: #e3d9a8; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; text-align: center; padding: 24px; position: relative; }
+.mil-cover::after { content: ""; position: absolute; right: 0; top: 0; bottom: 0; width: 16px; background: linear-gradient(90deg, transparent, rgba(0,0,0,.35)); }
+.mil-cover .t2 { font: 700 26px/1.1 var(--font-serif); letter-spacing: .06em; text-transform: uppercase; }
+.mil-cover .t1 { font: 700 11px/1.3 var(--font-body); letter-spacing: .25em; text-transform: uppercase; opacity: .8; }
+.mil-page { background: repeating-linear-gradient(45deg, rgba(86,96,58,.05) 0 2px, transparent 2px 8px), #efeadb; color: var(--paper-ink); padding: 26px 30px; display: grid; grid-template-rows: auto 1fr auto; gap: 16px; position: relative; }
+.mil-page h2 { margin: 0; font: 700 18px var(--font-serif); border-bottom: 1px solid rgba(29,36,48,.18); padding-bottom: 8px; }
+.mil-body { display: grid; grid-template-columns: 118px 1fr; gap: 22px; }
+.mil-body .photo { width: 118px; height: 148px; }
+.mil-grid { display: grid; gap: 12px; align-content: start; }
+.mil .stamp { right: 36px; bottom: 70px; }
+.mil .stamp.fit { color: #3d6b2a; }
+.mil .stamp.none { color: var(--stamp); }
+.mil-foot { font: 600 12px var(--font-body); color: var(--paper-faint); }
+</style>
+
+<div class="demo" id="demo" hidden>
+  <button type="button" data-d="passport" aria-pressed="true">Паспорт</button>
+  <button type="button" data-d="lic" aria-pressed="false">Лицензии</button>
+  <button type="button" data-d="med" aria-pressed="false">Мед. карта</button>
+  <button type="button" data-d="mil" aria-pressed="false">Военный билет</button>
+</div>
+
+<div class="stage" id="stage">
+  <div class="caption"><span id="cap"></span><button type="button" id="close">Вернуть · Esc</button></div>
+  <div class="doc-wrap" id="doc"></div>
+</div>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="sil" viewBox="0 0 120 130"><circle cx="60" cy="42" r="26" fill="currentColor"/><path d="M8 130c4-34 26-52 52-52s48 18 52 52z" fill="currentColor"/></symbol>
+    <symbol id="seal" viewBox="0 0 140 140"><g fill="none" stroke="currentColor"><circle cx="70" cy="70" r="66" stroke-width="2"/><circle cx="70" cy="70" r="56" stroke-width="1"/></g>
+      <path id="sealArc" d="M70 70m-48 0a48 48 0 1 1 96 0a48 48 0 1 1 -96 0" fill="none"/>
+      <text font-family="PT Serif, serif" font-size="10.5" letter-spacing="3" fill="currentColor"><textPath href="#sealArc">STATE OF SAN ANDREAS · NIGHTFALL ·</textPath></text>
+      <path d="M70 40l7 15 16 2-12 11 3 16-14-8-14 8 3-16-12-11 16-2z" fill="currentColor"/>
+      <path d="M44 96h52M50 102h40" stroke="currentColor" stroke-width="2"/></symbol>
+  </defs>
+</svg>
+
+<script>
+(function () {
+  'use strict';
+  var W = 900, H = 600;
+  var $ = function (id) { return document.getElementById(id); };
+  var inGame = !!(window.cef && typeof window.cef.SendMessage === 'function');
+  function send(m) { if (inGame) window.cef.SendMessage(m, 2); }
+  function fit() { var k = Math.min((innerWidth - 24) / W, (innerHeight - 24) / H, 1.3); $('stage').style.transform = 'translate(-50%,-50%) scale(' + Math.max(k, .2) + ')'; }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function clean(s) { return String(s == null ? '' : s).replace(/\{[0-9a-fA-F]{6}\}/g, ''); }
+  function field(k, v, cls) { return '<div class="field' + (cls ? ' ' + cls : '') + '"><span class="k">' + k + '</span><span class="v">' + v + '</span></div>'; }
+  // фото персонажа: рендер скина с open.mp (кадрируется по плечи); нет картинки (свой скин мода) — силуэт
+  var SKIN_URL = 'https://assets.open.mp/assets/images/skins/';
+  function photo(skin) {
+    var id = parseInt(skin, 10);
+    return '<div class="photo"><svg viewBox="0 0 120 130"><use href="#sil"/></svg>' +
+      (id >= 0 ? '<img class="shot" alt="" src="' + SKIN_URL + id + '.png" onerror="this.remove()">' : '') + '</div>';
+  }
+  function dstr(unix) { if (!unix) return '—'; var d = new Date(unix * 1000); return ('0' + d.getDate()).slice(-2) + '.' + ('0' + (d.getMonth() + 1)).slice(-2) + '.' + d.getFullYear(); }
+  function latin(name) { return String(name).toUpperCase().replace(/[^A-Z0-9]/g, '<'); }
+  function pad(s, n) { s = String(s); while (s.length < n) s += '<'; return s.slice(0, n); }
+  var NOUN = { passport: 'паспорт', lic: 'лицензии', med: 'мед. карту', mil: 'военный билет' };
+
+  /* ---------- documents ---------- */
+  function passport(d) {
+    var parts = String(d.name).split('_'), sur = parts[1] || parts[0], giv = parts[1] ? parts[0] : '';
+    var mrz1 = pad('P<SAN' + latin(sur) + '<<' + latin(giv), 44);
+    var mrz2 = pad(String(d.seria) + String(d.number) + '<0SAN' + pad(String(d.level), 3) + 'M' + '<<<<<<<<<', 44);
+    var zkp = Math.max(0, Math.min(100, +d.zkp || 0));
+    return '<div class="doc passport">' +
+      '<div class="pp-cover"><span class="t1">State of San Andreas</span><svg class="seal"><use href="#seal"/></svg><span class="t2">Паспорт</span><span class="t3">гражданина штата</span></div>' +
+      '<div class="pp-page"><div class="pp-head"><h2>Паспорт гражданина</h2><span>Серия ' + esc(d.seria) + ' · № ' + esc(d.number) + '</span></div>' +
+      '<div class="pp-body">' + photo(d.skin) + '<div class="pp-grid">' +
+        field('Имя', esc(d.name), 'wide') +
+        field('Лет в штате', esc(d.level)) +
+        field('Семейное положение', esc(d.married && d.married !== 'None' ? 'В браке с ' + d.married : 'Не женат(а)')) +
+        field('Законопослушность', '<span class="zkp">' + zkp + '/100<span class="bar"><i style="width:' + zkp + '%;background:' + (zkp < 30 ? 'var(--bad)' : zkp < 60 ? '#c77d12' : 'var(--ok)') + '"></i></span></span>') +
+        field('Военный билет', d.military ? 'Есть' : 'Нет') +
+        (d.org ? field('Организация', esc(clean(d.org))) + field('Должность', esc(clean(d.rank)) || '—') : '') +
+        field('Работа', esc(d.job && d.job !== 'None' ? d.job : 'Безработный'), d.org ? '' : 'wide') +
+        '<div class="wide pp-sign">' + esc(String(d.name).replace('_', ' ')) + '</div>' +
+        (d.psych > 0 ? '<div class="wide pp-note">Лечился в психиатрической больнице: ' + esc(d.psych) + ' раз. Нужно обновить мед. карту.</div>' : '') +
+      '</div></div>' +
+      '<div class="pp-foot"><div class="mrz">' + esc(mrz1) + '\n' + esc(mrz2) + '</div></div>' +
+      (d.wanted ? '<div class="stamp wanted">В розыске</div>' : '') +
+      '</div></div>';
+  }
+  var LIC = [
+    ['На авто', '<path d="M5 15l2-6h10l2 6M4 15h16v4H4zM7 19v2M17 19v2" />'],
+    ['На мото', '<circle cx="6" cy="16" r="3"/><circle cx="18" cy="16" r="3"/><path d="M6 16l4-6h4l4 6M12 10l-2-3h-2"/>'],
+    ['На полёты', '<path d="M2 14l20-6-6 12-3-5-5-1z"/>'],
+    ['На плавание', '<path d="M3 15h18l-3 4H6zM12 4v11M12 4l6 8h-6"/>'],
+    ['На ловлю рыбы', '<path d="M3 12c4-5 10-5 14 0-4 5-10 5-14 0zM17 12l4-3v6z"/>'],
+    ['На оружие', '<path d="M3 9h14l2 2v2h-6l-2 5H8l1-5H3z"/>'],
+    ['На охоту', '<circle cx="12" cy="12" r="7"/><path d="M12 2v6M12 16v6M2 12h6M16 12h6"/>'],
+    ['На раскопки', '<path d="M14 4l6 6-2 2-6-6zM12 8L4 16l4 4 8-8"/>'],
+    ['Таксиста', '<path d="M5 15l2-6h10l2 6M4 15h16v4H4zM10 6h4v3h-4z"/>']
+  ];
+  function lic(d) {
+    var now = d.now || Date.now() / 1000; // время сервера, если передано
+    var rows = LIC.map(function (l, i) {
+      var t = (d.until || [])[i] || 0, has = t > now, was = !has && t > 0;
+      return '<div class="lr"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">' + l[1] + '</svg>' +
+        '<span><span class="n">' + l[0] + '</span><span class="d">' + (has ? 'до ' + dstr(t) : was ? 'истекла ' + dstr(t) : 'не выдавалась') + '</span></span>' +
+        '<span class="pill ' + (has ? 'ok' : was ? 'exp' : 'no') + '">' + (has ? 'Действует' : was ? 'Истекла' : 'Нет') + '</span></div>';
+    }).join('');
+    return '<div class="doc lic"><div class="lic-head"><div><div class="chip"></div><h2>Лицензии штата</h2><p>San Andreas · Department of Licensing</p></div>' +
+      '<div class="who"><b>' + esc(d.name) + '</b><span>ID ' + esc(d.seria || '0000') + '-' + esc(d.number || '000000') + '</span></div></div>' +
+      '<div class="lic-list">' + rows + '</div></div>';
+  }
+  var HEALTH = ['Не определён', 'Психически не здоров(а)', 'Наблюдаются отклонения', 'Полностью здоров(а)'];
+  function med(d) {
+    var st = Math.max(0, Math.min(3, +d.state || 0)), ad = Math.max(0, +d.addict || 0), bars = '';
+    for (var i = 0; i < 10; i++) bars += '<i class="' + (i < Math.min(ad, 10) ? 'on' : '') + '"></i>';
+    return '<div class="doc med"><div class="med-top"><div class="cross"><svg width="26" height="26" viewBox="0 0 24 24"><path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z" fill="#c0392b"/></svg></div>' +
+      '<div><h2>Медицинская карта</h2><p>Больница штата San Andreas</p></div></div>' +
+      '<div class="med-body">' + photo(d.skin) + '<div class="med-grid">' +
+        field('Пациент', esc(d.name)) +
+        field('Дата осмотра', esc(d.date || '—')) +
+        field('Заключение', '<span class="health h' + st + '"><i></i>' + HEALTH[st] + '</span>') +
+        field('Наркозависимость', '<span style="display:flex;gap:10px;align-items:center">' + ad + '<span class="addict">' + bars + '</span></span>') +
+      '</div></div>' +
+      '<div class="stamp">Осмотр<br>пройден</div></div>';
+  }
+  function mil(d) {
+    var now = d.now || Date.now() / 1000, has = d.until > now;
+    return '<div class="doc mil"><div class="mil-cover"><svg class="seal" style="width:110px;height:110px"><use href="#seal"/></svg><span class="t2">Военный билет</span><span class="t1">Вооружённые силы San Andreas</span></div>' +
+      '<div class="mil-page"><h2>Военный билет</h2>' +
+      '<div class="mil-body">' + photo(d.skin) + '<div class="mil-grid">' +
+        field('Владелец', esc(d.name)) +
+        field('Категория годности', has ? 'А — годен к службе' : '—') +
+        field('Действует до', has ? dstr(d.until) : 'Нет действующего билета') +
+        (d.org ? field('Служба', esc(clean(d.org)) + (d.rank ? ', ' + esc(clean(d.rank)) : '')) : '') +
+      '</div></div>' +
+      '<div class="mil-foot">Билет выдаётся на 90 дней после службы в армии штата.</div>' +
+      '<div class="stamp ' + (has ? 'fit' : 'none') + '">' + (has ? 'Годен' : 'Не выдан') + '</div></div></div>';
+  }
+  var R = { passport: passport, lic: lic, med: med, mil: mil };
+
+  /* ---------- API for the server ---------- */
+  window.docs = {
+    // d = { type: passport|lic|med|mil, from: имя показавшего (пусто = свой документ), ...поля документа }
+    show: function (d) {
+      var f = R[d.type]; if (!f) return;
+      $('cap').innerHTML = d.from ? '<b>' + esc(d.from) + '</b> показывает вам ' + NOUN[d.type] : 'Ваш документ: ' + NOUN[d.type];
+      $('doc').innerHTML = f(d);
+    }
+  };
+  $('close').onclick = function () { send('doc.close'); };
+  addEventListener('keydown', function (e) { if (e.key === 'Escape') send('doc.close'); });
+  addEventListener('resize', fit); fit();
+
+  /* ---------- preview ---------- */
+  var now = Math.floor(Date.now() / 1000), day = 86400;
+  var DEMO = {
+    passport: { type: 'passport', from: 'Aim_NightFall', name: 'Aim_NightFall', skin: 230, level: 15, seria: 8832, number: 347174, zkp: 21, married: 'None', org: 'Полиция ЛС', rank: 'Сержант', job: 'None', military: false, wanted: true, psych: 0 },
+    lic: { type: 'lic', from: 'Aim_NightFall', name: 'Aim_NightFall', seria: 8832, number: 347174, until: [now + 40 * day, now + 12 * day, 0, now - 5 * day, now + 80 * day, 0, 0, 0, now - 30 * day] },
+    med: { type: 'med', from: 'Aim_NightFall', name: 'Aim_NightFall', skin: 230, date: '02/12/2026', state: 3, addict: 2 },
+    mil: { type: 'mil', from: 'Aim_NightFall', name: 'Aim_NightFall', skin: 230, until: now + 64 * day, org: 'Армия СФ', rank: 'Рядовой' }
+  };
+  if (inGame) send('doc.ready');
+  else {
+    document.body.classList.add('preview'); $('demo').hidden = false;
+    $('demo').addEventListener('click', function (e) {
+      var b = e.target.closest('button'); if (!b) return;
+      [].forEach.call($('demo').children, function (x) { x.setAttribute('aria-pressed', x === b); });
+      window.docs.show(DEMO[b.dataset.d]);
+    });
+    window.docs.show(DEMO.passport);
+  }
+})();
+</script>
+
+</html>
